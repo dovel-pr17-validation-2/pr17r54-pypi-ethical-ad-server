@@ -1,0 +1,139 @@
+{% extends "adserver/reports/base.html" %}
+{% load humanize %}
+{% load i18n %}
+{% load metabase %}
+
+
+{% block title %}{% trans 'Staff Publishers Report' %}{% endblock %}
+
+
+{% block heading %}{% trans 'Staff Publishers Report' %}{% endblock heading %}
+
+
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active">{% trans 'Staff Publishers Report' %}</li>
+{% endblock breadcrumbs %}
+
+
+{% block additional_filters %}
+
+<div class="col-xl-3 col-md-6 col-12 mb-3">
+  <label class="col-form-label" for="id_revenue_share_percentage">{% trans 'Revenue Share' %}</label>
+  <select class="form-control" name="revenue_share_percentage" id="id_revenue_share_percentage">
+    <option>All shares</option>
+    {% for option in revshare_options %}
+      <option value="{{ option }}"{% if revenue_share_percentage == option %} selected{% endif %}>{{ option }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="col-xl-3 col-md-6 col-12 mb-3">
+  <label class="col-form-label" for="id_sort">{% trans 'Sort' %}</label>
+  <select class="form-control" name="sort" id="id_sort">
+    <option value="name">Name</option>
+    {% for option in sort_options %}
+    <option value="{{ option }}" {% if sort == option %}selected{% endif %}>{{ option }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endblock additional_filters %}
+
+
+{% block toc %}
+<section class="mb-5">
+  {% if publishers %}
+    <h2>{% trans 'Publishers '%} ({{ publishers|length }})</h2>
+    <details>
+    <ul>
+    {% for publisher in publishers %}
+      <li><a href="#{{ publisher.slug }}">{{ publisher }}</a></li>
+    {% endfor %}
+    </ul>
+    </details>
+  {% endif %}
+</section>
+{% endblock toc %}
+
+
+{# Summary block is overridden by all-publishers-uplift.html #}
+{% block summary %}
+  <section>
+    <div>
+      <div class="row">
+        <h2 class="col-md-8">{% block summary-heading %}{% trans 'Total results for all publishers' %}{% endblock summary-heading %}</h2>
+        {% if export_url %}
+          <aside class="mb-3 col-md-4 text-right d-print-none">
+            <a href="{{ export_url }}" class="btn btn-sm btn-outline-secondary" role="button" aria-pressed="true">
+              <span class="fa fa-download mr-1" aria-hidden="true"></span>
+              <span>CSV Export</span>
+            </a>
+          </aside>
+        {% endif %}
+      </div>
+      <table class="table table-hover report">
+        <thead>
+          <tr>
+            <th><strong>{% trans 'Time Period' %}</strong></th>
+            <th class="text-right"><strong>{% block summary-total-views %}{% trans 'Total&nbsp;Views' %}{% endblock summary-total-views %}</strong></th>
+            <th class="text-right"><strong>{% block summary-total-clicks %}{% trans 'Total&nbsp;Clicks' %}{% endblock summary-total-clicks %}</strong></th>
+            <th class="text-right"><strong>{% blocktrans %}Total&nbsp;<abbr title="Effective cost per thousand impressions">eCPM</abbr>{% endblocktrans %}</strong></th>
+            <th class="text-right"><strong>{% blocktrans %}Total&nbsp;<abbr title="Click through rate">CTR</abbr>{% endblocktrans %}</strong></th>
+            <th class="text-right"><strong>{% trans 'Total&nbsp;Revenue' %}</strong></th>
+            <th class="text-right"><strong>{% block summary-our-revenue %}{% trans 'Our&nbsp;Revenue&nbsp;Share' %}{% endblock summary-our-revenue %}</strong></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in days %}
+            {% if result.views > 0 or result.clicks > 0 %}
+            <tr>
+              <td>{{ result.date }}</td>
+              <td class="text-right">{{ result.views|intcomma }}</td>
+              <td class="text-right">{{ result.clicks|intcomma }}</td>
+              <td class="text-right">${{ result.ecpm|floatformat:2 }}</td>
+              <td class="text-right">{{ result.ctr|floatformat:3 }}%</td>
+              <td class="text-right">${{ result.revenue|floatformat:2|intcomma }}</td>
+              <td class="text-right">${{ result.our_revenue|floatformat:2|intcomma }}</td>
+            </tr>
+            {% endif %}
+          {% endfor %}
+          <tr>
+            <td class="text-nowrap"><strong>{{ start_date|date:"M j, Y" }} - {{ end_date|date:"M j, Y" }}</strong></td>
+            <td class="text-right"><strong>{{ total_views|intcomma }}</strong></td>
+            <td class="text-right"><strong>{{ total_clicks|intcomma }}</strong></td>
+            <td class="text-right"><strong>${{ total_ecpm|floatformat:2 }}</strong></td>
+            <td class="text-right"><strong>{{ total_ctr|floatformat:3 }}%</strong></td>
+            <td class="text-right"><strong>${{ total_revenue|floatformat:2|intcomma }}</strong></td>
+            <td class="text-right"><strong>${{ our_total_revenue|floatformat:2|intcomma }}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock summary %}
+
+
+{% block report %}
+  {% for publisher, report in publishers_and_reports %}
+    <a name="{{ publisher.slug }}"></a>
+    <section>
+
+      <h3>
+        <a href="{% url 'publisher_report' publisher.slug %}?start_date={{ start_date|date:'Y-m-d' }}{% if end_date %}&amp;end_date={{ end_date|date:'Y-m-d' }}{% endif %}">{{ publisher.name }}</a>
+      </h3>
+
+      {% include "adserver/reports/includes/publisher-report-table.html" %}
+    </section>
+  {% endfor %}
+{% endblock report %}
+
+
+{% block chart %}
+{% if not revenue_share_percentage and not campaign_type %}
+<section class="mb-5">
+  <div class="vh-50">
+    {% metabase_question_embed metabase_total_revenue start_date=start_date end_date=end_date %}
+  </div>
+</section>
+{% endif %}
+{% endblock chart %}

@@ -1,0 +1,120 @@
+{% extends "adserver/reports/base.html" %}
+{% load humanize %}
+{% load i18n %}
+
+
+{% block title %}{% trans 'Flight Report' %} - {{ flight }}{% endblock %}
+
+
+{% block heading %}{% blocktrans %}Flight Report for {{ flight }}{% endblocktrans %}{% endblock heading %}
+
+
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item"><a href="{% url 'advertiser_main' advertiser.slug %}">{{ advertiser.name }}</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'advertiser_report' advertiser.slug %}">{% trans 'Reports' %}</a></li>
+  <li class="breadcrumb-item active">{{ flight }}</li>
+{% endblock breadcrumbs %}
+
+
+{% block summary %}
+
+  <section>
+
+    <h3>
+      <a href="{% url 'flight_detail' advertiser.slug flight.slug %}">{% trans 'Flight' %}: {{ flight.name }}</a>
+      {% if not flight.live %}<span class="fa fa-eye-slash fa-fw text-muted" aria-hidden="true" data-toggle="tooltip" title="" data-original-title="{% trans 'This flight is disabled' %}"></span>{% endif %}
+    </h3>
+
+    {% include "adserver/includes/flight-metadata.html" %}
+
+    <p>
+      <a href="{% url 'flight_detail' advertiser.slug flight.slug %}" class="btn btn-sm btn-outline-secondary" role="button" aria-pressed="true">
+        <span class="fa fa-cog mr-1" aria-hidden="true"></span>
+        <span>{% trans 'Manage flight & ads' %}</span>
+      </a>
+    </p>
+  </section>
+
+  {% if advertisements %}
+  <section class="mb-5">
+      <h2>{% trans 'Advertisement Reports'%} </h2>
+      <ul>
+      {% for ad in advertisements %}
+        <li><a href="#{{ ad.slug }}">{{ ad }}</a></li>
+      {% endfor %}
+      </ul>
+  </section>
+  {% endif %}
+
+
+  <section class="mt-5">
+    <div>
+      <div class="row">
+        <h2 class="col-md-8">{% trans 'Total results for all ads' %}</h2>
+
+        {% if export_url %}
+          <aside class="mb-3 col-md-4 text-right">
+            <a href="{{ export_url }}" class="btn btn-sm btn-outline-secondary" role="button" aria-pressed="true">
+              <span class="fa fa-download mr-1" aria-hidden="true"></span>
+              <span>CSV Export</span>
+            </a>
+          </aside>
+        {% endif %}
+      </div>
+
+      {% include "adserver/reports/includes/advertiser-report-table.html" %}
+    </div>
+  </section>
+{% endblock summary %}
+
+
+
+{% block report %}
+<div>
+  <section>
+
+    {% for ad in advertisements %}
+
+      <hr class="my-4">
+
+      <h4 id="{{ ad.slug }}">
+        <a href="{% url 'advertisement_detail' advertiser.slug flight.slug ad.slug %}">{% trans 'Advertisement' %}: {{ ad.name }}</a>
+        {% if not ad.live %}<span class="fa fa-eye-slash fa-fw text-muted" aria-hidden="true" data-toggle="tooltip" title="" data-original-title="{% trans 'This ad is disabled' %}"></span>{% endif %}
+      </h4>
+
+      <div class="row">
+
+        {# Show the ad #}
+        <div class="col">
+          {% with ad as advertisement %}
+            {% include "adserver/includes/ad-preview.html" %}
+          {% endwith %}
+        </div>
+
+        {# Ad metadata #}
+        <div class="col">
+          <dl>
+            {% if not ad.live %}
+              <dt>{% trans 'Disabled' %}</dt>
+              <dd>{% trans 'This promo is not currently being shown' %}</dd>
+            {% endif %}
+            <dt>{% trans 'Display' %}</dt>
+            <dd>{{ ad.ad_types.all | join:"<br>" }}</dd>
+            {% if ad.link %}
+              <dt>{% trans 'Click-through link' %}</dt>
+              <dd><small><a href="{{ ad.link }}">{{ ad.link|truncatechars:50 }}</a></small></dd>
+            {% endif %}
+          </dl>
+        </div>
+
+      </div>
+
+      {# Ad summary data #}
+      {% include "adserver/reports/includes/advertiser-report-table.html" with report=ad.report %}
+
+    {% endfor %}{# // advertisements #}
+
+  </section>
+</div>
+{% endblock report %}

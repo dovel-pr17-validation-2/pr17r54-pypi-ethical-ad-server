@@ -1,0 +1,44 @@
+{% extends "adserver/reports/publisher.html" %}
+{% load humanize %}
+{% load i18n %}
+{% load metabase %}
+
+
+{% block title %}{% trans 'Geo Report' %} - {{ publisher }}{% endblock %}
+
+
+{% block heading %}
+{% blocktrans %}Geo Report for {{ publisher }}{% endblocktrans %}
+{% endblock heading %}
+
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active">{% trans 'Geo Report' %}</li>
+{% endblock breadcrumbs %}
+
+
+{% block explainer %}
+<section class="mb-5">
+  <h3>{% trans 'About this report' %}</h3>
+  <p>
+    {% blocktrans %}
+    This report shows all your traffic that had country data we could determine from the IP address.
+    We charge different rates based on the geo,
+    so it will let you understand a bit more about how your traffic is monetizing.
+    {% endblocktrans %}
+  </p>
+  <em>{% trans 'All data for previous days is complete and 1 year of data is retained. This report can take up to a minute to load.' %}</em>
+</section>
+{% endblock explainer %}
+
+
+{% block report %}{% endblock report %}
+
+
+{% block summary %}
+  <div class="row mb-5">
+    <div class="col min-vh-50">
+      {% metabase_question_embed metabase_publisher_geos publisher_slug=publisher.slug start_date=start_date end_date=end_date %}
+    </div>
+  </div>
+{% endblock summary %}

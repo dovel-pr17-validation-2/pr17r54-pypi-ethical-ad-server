@@ -1,0 +1,43 @@
+{% extends "adserver/reports/publisher.html" %}
+{% load humanize %}
+{% load i18n %}
+{% load metabase %}
+
+
+{% block title %}{% trans 'Keyword Report' %} - {{ publisher }}{% endblock %}
+
+
+{% block heading %}
+{% blocktrans %}Keyword Report for {{ publisher }}{% endblocktrans %}
+{% endblock heading %}
+
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active">{% trans 'Keyword Report' %}</li>
+{% endblock breadcrumbs %}
+
+
+{% block explainer %}
+<section class="mb-5">
+  <h3>{% trans 'About this report' %}</h3>
+  <p>
+    This report shows the performance of your site for advertisers targeting specific keywords or topics.
+    It should give you a good idea of how your site performs for different types of content.
+    This report may report more than 100% of your ad views, because some ads match multiple keywords for a publisher.
+  </p>
+  <p>
+    <em>{% trans 'This report updates daily. All previous days data is complete and 1 year of data is retained. This report can take some time to load for large publishers.' %}</em>
+  </p>
+</section>
+{% endblock explainer %}
+
+
+{% block report %}{% endblock report %}
+
+{% block summary %}
+  <div class="row mb-5">
+    <div class="col min-vh-50">
+      {% metabase_question_embed metabase_publisher_keywords publisher_slug=publisher.slug start_date=start_date end_date=end_date %}
+    </div>
+  </div>
+{% endblock summary %}

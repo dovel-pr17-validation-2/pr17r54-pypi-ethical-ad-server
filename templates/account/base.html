@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+
+{% block title %}{% block head_title %}{% trans 'Log in' %}{% endblock head_title %}{% endblock title %}
+{% block body_classes %}account-authentication{% endblock body_classes %}
+
+{% block body_content %}
+<nav class="navbar p-4">
+  <a class="navbar-brand mx-auto" href="{% url 'dashboard-home' %}">
+    <span class="text-brand">{% trans 'Ethical Ad Server' %}</span>
+    <span class="logo-brand"></span>
+  </a>
+</nav>
+
+
+<main role="main">
+  <div class="container mt-4">
+
+    <div class="row justify-content-center align-items-center">
+      <div class="col-12 col-sm-8 col-md-6">
+        <div class="card">
+
+          <div class="card-body">
+            {% include 'includes/messages.html' %}
+
+            {% block content %}{% endblock content %}
+          </div>
+
+        </div> <!-- /card -->
+
+        <ul class="list-inline">
+          <li class="list-inline-item small">
+            <span class="text-muted">© {% now "Y" %} Read the Docs, Inc.</span>
+          </li>
+          {% if adserver_privacy_policy %}
+            <li class="list-inline-item small">
+              <a href="{{ adserver_privacy_policy }}" target="_blank">{% trans 'Privacy Policy' %}</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+{% endblock body_content %}

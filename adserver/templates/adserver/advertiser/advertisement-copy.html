@@ -1,0 +1,56 @@
+{% extends "adserver/advertiser/overview.html" %}
+{% load i18n %}
+{% load static %}
+{% load humanize %}
+{% load crispy_forms_tags %}
+
+
+{% block title %}{% trans 'Copy advertisements' %}{% endblock %}
+
+
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item"><a href="{% url 'flight_list' advertiser.slug %}">{% trans 'Flights' %}</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'flight_detail' advertiser.slug flight.slug %}">{{ flight.name }}</a></li>
+  <li class="breadcrumb-item active">{% trans 'Copy advertisement' %}</li>
+{% endblock breadcrumbs %}
+
+
+{% block content_container %}
+
+
+
+<section>
+
+  <h1>{% block heading %}{% trans 'Copy advertisements' %}{% endblock heading %}</h1>
+  <p>{% blocktrans with flight_name=flight.name %}Re-use your previous ads in "{{ flight_name }}".{% endblocktrans %}</p>
+
+
+  <div class="row">
+
+    <div class="col-md-8">
+
+      <form method="get">
+        <div class="form-row">
+          <div class="col-4">
+            <select class="form-control form-control-sm" name="order">
+              {% for ordering, display in ordering_options %}
+                <option value="{{ ordering }}" {% if ordering == order %}selected{% endif %}>{{ display }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-2">
+            <button class="btn btn-sm btn-outline-secondary" type="submit">{% trans 'Filter and order' %}</button>
+          </div>
+        </div> <!-- /form-row -->
+      </form>
+
+      {% crispy form form.helper %}
+    </div>
+
+  </div>
+
+</section>
+
+{% endblock content_container %}

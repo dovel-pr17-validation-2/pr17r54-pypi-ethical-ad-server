@@ -1,0 +1,7 @@
+#!/bin/bash
+
+set -o errexit
+set -o nounset
+
+
+uv run celery -A config.celery_app worker -l INFO -Q celery,analyzer,priority -c 1

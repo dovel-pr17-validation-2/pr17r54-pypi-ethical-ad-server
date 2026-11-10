@@ -1,0 +1,93 @@
+{% extends "adserver/reports/base.html" %}
+{% load humanize %}
+{% load i18n %}
+{% load metabase %}
+
+
+{% block title %}{% trans 'Staff Advertisers Report' %}{% endblock %}
+
+
+{% block heading %}{% trans 'Staff Advertisers Report' %}{% endblock heading %}
+
+
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active">{% trans 'Staff Advertisers Report' %}</li>
+{% endblock breadcrumbs %}
+
+
+{% block toc %}
+<section class="mb-5">
+  {% if advertisers %}
+    <h2>{% trans 'Advertisers '%} ({{ advertisers|length }})</h2>
+    <details>
+    <ul>
+    {% for advertiser in advertisers %}
+      <li><a href="#{{ advertiser.slug }}">{{ advertiser }}</a></li>
+    {% endfor %}
+    </ul>
+    </details>
+  {% endif %}
+</section>
+{% endblock toc %}
+
+
+{% block summary %}
+  <section>
+    <div>
+      <h2>
+        {% trans 'Total results for all advertisers' %}
+      </h2>
+      <table class="table table-hover report">
+        <thead>
+          <tr>
+            <th><strong>{% trans 'Time Period' %}</strong></th>
+            <th class="text-right"><strong>{% trans 'Total&nbsp;Views' %}</strong></th>
+            <th class="text-right"><strong>{% trans 'Total&nbsp;Clicks' %}</strong></th>
+            <th class="text-right"><strong>{% trans 'Total&nbsp;Cost' %}</strong></th>
+            <th class="text-right"><strong>{% blocktrans %}Total&nbsp;<abbr title="Effective cost per thousand impressions">eCPM</abbr>{% endblocktrans %}</strong></th>
+            <th class="text-right"><strong>{% blocktrans %}Total&nbsp;<abbr title="Click through rate">CTR</abbr>{% endblocktrans %}</strong></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-nowrap"><strong>{{ start_date|date:"M j, Y" }} - {{ end_date|date:"M j, Y" }}</strong></td>
+            <td class="text-right"><strong>{{ total_views|intcomma }}</strong></td>
+            <td class="text-right"><strong>{{ total_clicks|intcomma }}</strong></td>
+            <td class="text-right"><strong>${{ total_cost|floatformat:2|intcomma }}</strong></td>
+            <td class="text-right"><strong>${{ total_ecpm|floatformat:2 }}</strong></td>
+            <td class="text-right"><strong>{{ total_ctr|floatformat:3 }}%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock summary %}
+
+
+{% block report %}
+  {% for advertiser, report in advertisers_and_reports %}
+    <a name="{{ advertiser.slug }}"></a>
+    <hr class="my-4">
+    <section>
+
+      <h3>
+        <a href="{% url 'advertiser_report' advertiser.slug %}?start_date={{ start_date|date:'Y-m-d' }}{% if end_date %}&amp;end_date={{ end_date|date:'Y-m-d' }}{% endif %}">{{ advertiser.name }}</a>
+      </h3>
+
+      {% include "adserver/reports/includes/advertiser-report-table.html" %}
+    </section>
+  {% endfor %}
+{% endblock report %}
+
+
+{% block chart %}
+
+{# NOTE: This chart may have issues with Metabase when there are more than 100 advertisers over the series #}
+
+  <section class="mb-5">
+    <div class="vh-50">
+      {% metabase_question_embed metabase_advertisers_breakdown start_date=start_date end_date=end_date %}
+    </div>
+  </section>
+{% endblock chart %}
